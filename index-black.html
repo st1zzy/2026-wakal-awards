@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wakal Awards</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236d0f18'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='900' font-size='19' text-anchor='middle' fill='%23e8b866'%3EW%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#fff;--paper:#000;--mist:#141414;--line:#2b2b2b;--muted:#a3a3a3;
+  --wine:#9e1b2c;--gold:#e8b866;
+  --display:Unbounded,system-ui,sans-serif;--text:"Inter Tight",system-ui,sans-serif;
+  --wrap:min(1440px,100% - 48px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--text);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1;letter-spacing:-.03em}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--wine);outline-offset:3px;border-radius:4px}
+.wrap{width:var(--wrap);margin-inline:auto}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-weight:500;font-size:15px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.pill:hover{border-color:var(--ink)}
+.pill.dark{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pill.dark:hover{background:var(--wine);border-color:var(--wine)}
+.pill:disabled{opacity:.45;cursor:default}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:32px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;white-space:nowrap;font:800 17px var(--display);letter-spacing:-.02em}
+.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:url(assets/bg-1000.jpg) 30% 40%/400%;color:var(--paper);font-style:normal;font-size:16px}
+.nav{display:flex;gap:28px;margin-right:auto;font-weight:500;font-size:15px}
+.nav a{color:var(--muted);transition:color .2s}
+.nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{padding:56px 0 0}
+.title{font-size:clamp(3.4rem,15.5vw,15.5rem);line-height:.86;letter-spacing:-.055em;margin-left:-.04em;
+  color:var(--wine);background:url(assets/bg-2000.jpg) 50% 45%/cover;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.title span{display:block}
+.title span+span{padding-left:.9em}
+.meta{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:24px;margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--ink)}
+.meta p{font-size:clamp(1.05rem,1.4vw,1.3rem);max-width:22em;font-weight:500;line-height:1.35}
+.meta dt{color:var(--muted);font-size:14px}
+.meta dd{font:500 clamp(1rem,1.3vw,1.2rem)/1.3 var(--display);letter-spacing:-.02em;margin-top:6px}
+
+/* marquee */
+.ticker{background:var(--ink);color:var(--gold);overflow:hidden;white-space:nowrap;padding:18px 0;font:500 clamp(1.1rem,2vw,1.6rem) var(--display);letter-spacing:-.02em}
+.ticker div{display:inline-flex;animation:run 40s linear infinite}
+.ticker span{padding:0 28px}
+.ticker span::after{content:"✦";margin-left:56px;color:var(--paper);opacity:.5;font-size:.7em;vertical-align:middle}
+@keyframes run{to{transform:translateX(-50%)}}
+
+/* sections */
+.sec{padding:120px 0 0}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:40px}
+.head h2{font-size:clamp(2.3rem,5.4vw,4.6rem)}
+.head p{color:var(--muted);margin-top:16px;max-width:36em}
+
+/* nominations */
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 20px}
+.cat{all:unset;cursor:pointer;display:block}
+.cat .thumb{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:url(assets/bg-1000.jpg) var(--pos)/260%;display:flex;align-items:flex-end;padding:22px}
+.cat .thumb::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(30,0,4,.55))}
+.cat h3{position:relative;color:var(--paper);font-size:clamp(1.3rem,2.1vw,1.9rem);line-height:1.05}
+.cat .info{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:15px}
+.cat .info span{color:var(--muted)}
+.cat .info b{font-weight:600;text-align:right}
+.cat:focus-visible .thumb{outline:3px solid var(--wine);outline-offset:3px}
+
+/* voting */
+.vote{background:var(--mist);margin-top:120px;padding:96px 0 120px}
+.vote .head{margin-bottom:28px}
+.status{font-weight:500}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 18px;margin:0 -2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .pill{flex:none}
+.tabs .pill[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tabs .pill.done::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--wine)}
+.tabs .pill.done[aria-pressed=true]::before{background:var(--gold)}
+.cur{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:28px 0 24px}
+.cur h3{font-size:clamp(1.6rem,3vw,2.6rem)}
+.cur span{color:var(--muted);font-size:15px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.nom{all:unset;cursor:pointer;display:block;background:var(--paper);border-radius:12px;padding:10px 10px 16px;box-shadow:0 0 0 1px var(--line);transition:box-shadow .2s}
+.nom .ph{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--mist);display:grid;place-items:center;font:800 clamp(2rem,4vw,3.4rem) var(--display);color:#c9c9c9;letter-spacing:-.04em}
+.nom .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nom .cta{position:absolute;left:50%;bottom:14px;transform:translate(-50%,8px);opacity:0;background:var(--paper);color:var(--ink);font:500 14px var(--text);letter-spacing:0;padding:9px 18px;border-radius:999px;transition:opacity .2s,transform .2s;white-space:nowrap}
+.nom:hover .cta,.nom:focus-visible .cta{opacity:1;transform:translate(-50%,0)}
+.nom b{display:block;font:500 1.05rem/1.25 var(--display);letter-spacing:-.02em;margin:14px 6px 0}
+.nom small{display:block;color:var(--muted);font-size:14px;margin:4px 6px 0}
+.nom.on{box-shadow:0 0 0 2px var(--wine)}
+.nom.on .cta{opacity:1;transform:translate(-50%,0);background:var(--wine);color:var(--paper)}
+.nom:disabled,.nom[aria-disabled=true]{cursor:default}
+.nom.ghost{background:transparent;box-shadow:0 0 0 1px var(--line) inset;cursor:default}
+.nom.ghost .ph{background:repeating-linear-gradient(135deg,#ececec 0 10px,#e6e6e6 10px 20px);font:500 14px var(--text);color:var(--muted);letter-spacing:0}
+.nom.ghost b{color:var(--muted)}
+.next{margin-top:28px}
+.bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:20px;background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 8px 8px 26px;box-shadow:0 12px 40px rgba(0,0,0,.25);width:max-content;max-width:calc(100% - 24px)}
+.bar span{font-weight:500;font-size:15px}
+.bar .pill{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}
+.bar .pill:hover{background:var(--paper);border-color:var(--paper)}
+.dots{display:flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#444}
+.dots i.on{background:var(--gold)}
+
+/* steps */
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink)}
+.step{padding:28px 28px 40px 0}
+.step+.step{padding-left:28px;border-left:1px solid var(--line)}
+.step em{font:800 clamp(3rem,6vw,5.5rem)/1 var(--display);font-style:normal;letter-spacing:-.05em;color:var(--line)}
+.step h3{font-size:1.5rem;margin:28px 0 10px;letter-spacing:-.02em}
+.step p{color:var(--muted);max-width:22em}
+.step.now em{color:var(--wine)}
+.step .tag{display:inline-block;margin-left:10px;vertical-align:middle;font:500 13px var(--text);letter-spacing:0;background:var(--wine);color:var(--paper);padding:4px 10px;border-radius:999px}
+
+/* ceremony */
+.duo{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+.card-big{position:relative;border-radius:16px;overflow:hidden;color:var(--paper);background:url(assets/bg-2000.jpg) 60% 50%/cover;min-height:520px;padding:44px;display:flex;flex-direction:column;justify-content:space-between}
+.card-big::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,0,6,.72),rgba(40,0,6,.15))}
+.card-big>*{position:relative}
+.card-big h2{font-size:clamp(2.4rem,5vw,4.4rem)}
+.card-big .when{font:500 clamp(1.2rem,2vw,1.6rem)/1.35 var(--display);letter-spacing:-.02em}
+.card-big .when span{display:block;color:var(--gold)}
+.count{font:800 clamp(4rem,10vw,8.5rem)/.9 var(--display);letter-spacing:-.06em;color:var(--gold)}
+.count small{display:block;font:500 16px var(--text);letter-spacing:0;color:var(--paper);margin-top:12px}
+.card-side{border-radius:16px;background:var(--mist);padding:44px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.card-side h3{font-size:clamp(1.6rem,2.6vw,2.4rem)}
+.card-side p{color:var(--muted);margin-top:16px}
+.card-side .pill{align-self:flex-start}
+
+/* admin */
+.adm{padding:120px 0 0}
+.adm details{border-top:1px solid var(--line);padding:22px 0}
+.adm summary{cursor:pointer;color:var(--muted);font-size:15px;list-style:none;width:max-content}
+.adm summary::-webkit-details-marker{display:none}
+.adm summary::before{content:"+ "}
+.adm details[open] summary::before{content:"− "}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.row input,.row select{height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--paper);max-width:100%}
+.row input[type=file]{padding:9px 14px}
+#results{margin-top:12px}
+#results h3{font-size:1.1rem;letter-spacing:-.02em;margin:24px 0 8px}
+#results p{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+#results button{margin-left:auto;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px}
+#results button[data-sure]{border-color:var(--wine);color:var(--wine)}
+
+/* footer */
+.foot{background:var(--ink);color:var(--paper);margin-top:24px;padding:80px 0 32px}
+.foot .big{font:800 clamp(3rem,13.5vw,13rem)/.85 var(--display);letter-spacing:-.06em;color:var(--paper)}
+.foot .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px;margin-top:64px;padding-top:28px;border-top:1px solid #333}
+.foot .cols p{color:#9a9a9a;max-width:24em}
+.foot .cols a{display:block;color:#cfcfcf;padding:3px 0}
+.foot .cols a:hover{color:var(--gold)}
+.foot .cols h4{font-weight:500;color:#7a7a7a;font-size:14px;margin-bottom:10px}
+.foot .end{display:flex;justify-content:space-between;gap:16px;margin-top:56px;color:#7a7a7a;font-size:14px}
+
+@media (max-width:1100px){
+  .meta{grid-template-columns:1fr 1fr}
+  .meta p{grid-column:1/-1}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .duo{grid-template-columns:1fr}
+}
+@media (max-width:780px){
+  :root{--wrap:calc(100% - 32px)}
+  .nav{display:none}
+  .top .wrap{justify-content:space-between}
+  .top .pill{height:40px;padding:0 18px}
+  .hero{padding-top:36px}
+  .title{font-size:19.5vw}
+  .title span+span{padding-left:0}
+  .meta{margin-top:32px;gap:20px 16px}
+  .sec{padding-top:88px}
+  .head{flex-direction:column;align-items:flex-start}
+  .cats{grid-template-columns:1fr 1fr;gap:20px 12px}
+  .cat .thumb{padding:14px}
+  .cat .info{flex-direction:column;gap:2px}
+  .cat .info b{text-align:left}
+  .vote{margin-top:88px;padding:72px 0 120px}
+  .grid{grid-template-columns:1fr 1fr;gap:12px}
+  .nom .cta{display:none}
+  .nom.on .cta{display:block;font-size:12px;padding:6px 12px;bottom:8px}
+  .steps{grid-template-columns:1fr}
+  .step,.step+.step{padding:24px 0 32px;border-left:0;border-bottom:1px solid var(--line)}
+  .step h3{margin-top:16px}
+  .card-big,.card-side{padding:28px;min-height:0}
+  .card-big{min-height:460px;gap:40px}
+  .foot .cols{grid-template-columns:1fr 1fr}
+  .foot .cols>div:first-child{grid-column:1/-1}
+  .foot .end{flex-direction:column}
+  .bar{gap:12px;padding-left:18px;bottom:12px}
+  .dots{display:none}
+}
+@media (max-width:420px){.cats{grid-template-columns:1fr}.cat .thumb{aspect-ratio:16/9}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .ticker div{animation:none}
+  *{transition:none!important}
+}
+
+/* ===== чёрная версия: правки после перестановки чёрного и белого ===== */
+:focus-visible{outline-color:var(--gold)}
+.top{background:rgba(0,0,0,.82)}
+.logo i,.cat h3,.card-big,.count small{color:#fff}
+.pill.dark:hover{color:#fff}
+.ticker{color:var(--wine)}
+.ticker span::after{color:#000}
+.tabs .pill.done[aria-pressed=true]::before{background:var(--wine)}
+.nom .ph{color:#3a3a3a}
+.nom.ghost .ph{background:repeating-linear-gradient(135deg,#1a1a1a 0 10px,#151515 10px 20px)}
+.nom.on{box-shadow:0 0 0 2px var(--gold)}
+.nom.on .cta{color:#fff}
+.bar .pill{color:#000}
+.bar .pill:hover{background:#000;border-color:#000;color:var(--gold)}
+.dots i{background:#ddd}
+.dots i.on{background:var(--wine)}
+.step .tag{color:#fff}
+.foot .cols{border-top-color:#e3e3e3}
+.foot .cols p{color:#6b6b6b}
+.foot .cols a{color:#222}
+.foot .cols a:hover,.foot .end a:hover{color:var(--wine)}
+.foot .cols h4,.foot .end{color:#8a8a8a}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#"><i>W</i>Wakal Awards</a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#nominations">Номинации</a>
+      <a href="#vote">Голосование</a>
+      <a href="#how">Как проходит</a>
+      <a href="#ceremony">Церемония</a>
+    </nav>
+    <a class="pill dark" href="#vote">Проголосовать</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" aria-labelledby="t">
+    <h1 class="title" id="t"><span>Wakal</span><span>Awards</span></h1>
+    <div class="meta">
+      <p>Премия, которая отмечает тех, кто сделал этот год ярким.</p>
+      <dl><dt>Церемония</dt><dd>30.12.2026</dd></dl>
+      <dl><dt>Место</dt><dd>Дома у Махамбета</dd></dl>
+      <dl><dt>Номинаций</dt><dd id="catCount">6</dd></dl>
+      <dl><dt>До церемонии</dt><dd id="days">—</dd></dl>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div id="ticker"></div></div>
+
+  <section class="sec wrap" id="nominations" aria-labelledby="nh">
+    <div class="head">
+      <div>
+        <h2 id="nh">Номинации<br>этого года</h2>
+        <p>В каждой номинации можно выбрать одного человека. Нажмите на карточку, чтобы перейти к номинантам.</p>
+      </div>
+      <a class="pill" href="#vote">К голосованию</a>
+    </div>
+    <div class="cats" id="catCards"></div>
+  </section>
+
+  <section class="vote" id="vote" aria-labelledby="vh">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2 id="vh">Голосование</h2>
+          <p class="status" id="status" role="status">Загрузка…</p>
+        </div>
+      </div>
+      <div class="tabs" id="tabs" aria-label="Номинации"></div>
+      <div id="cats"></div>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="how" aria-labelledby="hh">
+    <div class="head"><h2 id="hh">Как проходит<br>премия</h2></div>
+    <ol class="steps">
+      <li class="step"><em>1</em><h3>Приём заявок</h3><p>Участники предлагают кандидатов в каждую номинацию.</p></li>
+      <li class="step now"><em>2</em><h3>Голосование<span class="tag">Сейчас</span></h3><p>Каждый выбирает по одному человеку в номинации и отправляет голоса один раз.</p></li>
+      <li class="step"><em>3</em><h3>Церемония</h3><p>Объявляем победителей и вручаем награды.</p></li>
+    </ol>
+  </section>
+
+  <section class="sec wrap" id="ceremony" aria-labelledby="ch">
+    <div class="duo">
+      <div class="card-big">
+        <div>
+          <h2 id="ch">Церемония</h2>
+          <p class="when" style="margin-top:20px">30 декабря 2026<span>Дома у Махамбета</span></p>
+        </div>
+        <p class="count"><span id="days2">—</span><small id="daysLabel">до церемонии</small></p>
+      </div>
+      <div class="card-side">
+        <div>
+          <h3>Ещё не<br>проголосовали?</h3>
+          <p>Голоса принимаются до церемонии. Отправить их можно только один раз, так что выбирайте спокойно.</p>
+        </div>
+        <a class="pill dark" href="#vote">Проголосовать</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="adm wrap">
+    <details id="adm"><summary>Админка</summary>
+      <div class="row"><input id="email" type="email" placeholder="Email админа" autocomplete="username"><input id="pass" type="password" placeholder="Пароль" autocomplete="current-password"><button class="pill dark" id="login">Войти</button></div>
+      <div id="panel" hidden>
+        <div class="row"><select id="cat"></select><input id="name" placeholder="Имя номинанта" maxlength="60"><input id="photo" type="file" accept="image/*"><button class="pill dark" id="add">Добавить</button></div>
+        <h3>Голоса</h3>
+        <div id="results"></div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="big">Wakal<br>Awards</p>
+    <div class="cols">
+      <div><h4>Wakal Awards 2026</h4><p>Премия, которая отмечает тех, кто сделал этот год ярким.</p></div>
+      <div><h4>Разделы</h4><a href="#nominations">Номинации</a><a href="#vote">Голосование</a><a href="#how">Как проходит</a><a href="#ceremony">Церемония</a></div>
+      <div><h4>Церемония</h4><p>30.12.2026<br>Дома у Махамбета</p></div>
+    </div>
+    <div class="end"><span>© 2026 Wakal Awards</span><a href="index.html">Светлая версия</a><a href="index-burgundy.html">Бордовая версия</a><a href="#">Наверх</a></div>
+  </div>
+</footer>
+
+<div class="bar" id="bar" hidden>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <span id="barText"></span>
+  <button class="pill" id="confirm">Отправить голоса</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Вставьте свои значения из Supabase (Project Settings -> API)
+const SUPABASE_URL = "https://ВАШ_ПРОЕКТ.supabase.co";
+const SUPABASE_KEY = "ВАШ_PUBLISHABLE_KEY";
+
+const CATS = ["Wakal of the year","Человек мем года","Ублюдок года","Wakal_Jr. of the year","Пьяница года","Грязнулька года"];
+// фрагмент акварели для карточки каждой номинации
+const POS = ["12% 18%","78% 28%","46% 62%","8% 88%","92% 84%","58% 8%"];
+const CEREMONY = new Date(2026, 11, 30);
+
+const $ = id => document.getElementById(id);
+const el = (t, text, cls) => { const e = document.createElement(t); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const say = t => $("status").textContent = t;
+const q = async p => { const { data, error } = await p; if (error) throw error; return data; };
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
+const initials = s => s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+
+let sb, noms = [], picks = {}, sent = false, admin = false, active = CATS[0], voter = localStorage.getItem("wakal_voter");
+if (!voter) { voter = crypto.randomUUID() + crypto.randomUUID(); localStorage.setItem("wakal_voter", voter); }
+CATS.forEach(c => $("cat").add(new Option(c, c)));
+
+// статика: счётчики, бегущая строка
+$("catCount").textContent = CATS.length;
+(() => {
+  const days = Math.ceil((CEREMONY - new Date(new Date().toDateString())) / 864e5);
+  const short = days > 0 ? days + " " + plural(days, "день", "дня", "дней") : days === 0 ? "Сегодня" : "Прошла";
+  $("days").textContent = short;
+  $("days2").textContent = days > 0 ? days : days === 0 ? "Сегодня" : "Прошла";
+  $("daysLabel").textContent = days > 0 ? plural(days, "день", "дня", "дней") + " до церемонии" : days === 0 ? "церемония сегодня" : "церемония уже прошла";
+  const line = [...CATS, ...CATS].map(c => el("span", c));
+  $("ticker").replaceChildren(...line);
+})();
+
+function nominationCards() {
+  $("catCards").replaceChildren(...CATS.map((c, k) => {
+    const b = el("button", "", "cat"), th = el("div", "", "thumb"), info = el("div", "", "info");
+    b.type = "button";
+    th.style.setProperty("--pos", POS[k % POS.length]);
+    th.append(el("h3", c));
+    const count = noms.filter(n => n.cat === c).length;
+    const pick = noms.find(n => n.id === picks[c]);
+    info.append(el("span", count ? count + " " + plural(count, "номинант", "номинанта", "номинантов") : "Номинанты скоро"), el("b", pick ? "Ваш выбор: " + pick.name : ""));
+    b.append(th, info);
+    b.onclick = () => { active = c; draw(); $("vote").scrollIntoView(); };
+    return b;
+  }));
+}
+
+function draw() {
+  nominationCards();
+
+  // вкладки номинаций
+  $("tabs").replaceChildren(...CATS.map(c => {
+    const b = el("button", c, "pill" + (picks[c] ? " done" : ""));
+    b.type = "button";
+    b.setAttribute("aria-pressed", c === active);
+    b.onclick = () => { active = c; draw(); };
+    return b;
+  }));
+  const tab = $("tabs").querySelector("[aria-pressed=true]");
+  if (tab) { const t = $("tabs"); if (tab.offsetLeft < t.scrollLeft || tab.offsetLeft + tab.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = tab.offsetLeft - 16; }
+
+  // номинанты активной номинации
+  const list = noms.filter(n => n.cat === active);
+  const cur = el("div", "", "cur");
+  cur.append(el("h3", active), el("span", list.length ? list.length + " " + plural(list.length, "номинант", "номинанта", "номинантов") : ""));
+  const grid = el("div", "", "grid");
+  for (const n of list) {
+    const on = picks[active] === n.id;
+    const b = el("button", "", "nom" + (on ? " on" : "")), ph = el("div", initials(n.name), "ph");
+    b.type = "button"; b.disabled = sent;
+    if (n.photo) { const i = el("img"); i.src = n.photo; i.alt = ""; ph.append(i); }
+    ph.append(el("span", on ? "Ваш выбор" : "Выбрать", "cta"));
+    b.append(ph, el("b", n.name));
+    b.setAttribute("aria-pressed", on);
+    b.onclick = () => { picks[active] = n.id; draw(); };
+    grid.append(b);
+  }
+  if (!list.length) {
+    for (let i = 0; i < 4; i++) {
+      const g = el("div", "", "nom ghost");
+      g.append(el("div", "Фото скоро", "ph"), el("b", "Номинант"));
+      grid.append(g);
+    }
+  }
+  const parts = [cur, grid];
+  if (!list.length) parts.push(el("p", "Номинантов в этой номинации пока нет. Их добавят ближе к церемонии.", "next"));
+  const next = CATS.find(c => !picks[c] && c !== active && noms.some(n => n.cat === c));
+  if (!sent && picks[active] && next) {
+    const nb = el("button", "Следующая: " + next, "pill dark next");
+    nb.type = "button";
+    nb.onclick = () => { active = next; draw(); $("tabs").scrollIntoView({ block: "nearest" }); };
+    parts.push(nb);
+  }
+  $("cats").replaceChildren(...parts);
+
+  // нижняя панель
+  const n = Object.keys(picks).length;
+  $("bar").hidden = sent || !noms.length || !n;
+  $("confirm").disabled = !n;
+  $("barText").textContent = "Выбрано " + n + " из " + CATS.length;
+  $("dots").replaceChildren(...CATS.map(c => el("i", "", picks[c] ? "on" : "")));
+}
+
+async function load() {
+  noms = await q(sb.from("nominees").select("*").order("id"));
+  const mine = await q(sb.rpc("my_votes", { p_voter: voter }));
+  if (mine.length) { sent = true; mine.forEach(v => picks[v.cat] = v.nominee); say("Голоса отправлены. Спасибо!"); }
+  else say("Выберите по одному человеку в каждой номинации, затем отправьте голоса.");
+  draw();
+  if (admin) showResults();
+}
+
+$("confirm").onclick = async () => {
+  $("confirm").disabled = true;
+  try {
+    await q(sb.rpc("submit_votes", { p_voter: voter, p_nominees: Object.values(picks) }));
+    sent = true; say("Голоса отправлены. Спасибо!"); draw();
+    $("vote").scrollIntoView();
+  } catch (e) { say(e.message); $("confirm").disabled = false; }
+};
+
+async function showResults() {
+  const votes = await q(sb.from("votes").select("*"));
+  const out = $("results");
+  out.replaceChildren(el("p", "Проголосовало человек: " + new Set(votes.map(v => v.voter)).size));
+  for (const c of CATS) {
+    out.append(el("h3", c));
+    noms.filter(n => n.cat === c).map(n => [n, votes.filter(v => v.nominee === n.id).length]).sort((a, b) => b[1] - a[1]).forEach(([n, k]) => {
+      const p = el("p", n.name + ": " + k + " "), d = el("button", "Удалить");
+      d.onclick = async () => {
+        if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = "Точно удалить?"; return; }
+        try { await q(sb.from("nominees").delete().eq("id", n.id)); await load(); } catch (e) { say(e.message); }
+      };
+      p.append(d); out.append(p);
+    });
+  }
+}
+
+$("login").onclick = async () => {
+  try {
+    await q(sb.auth.signInWithPassword({ email: $("email").value, password: $("pass").value }));
+    if (!await q(sb.rpc("is_admin"))) throw new Error("Нет прав админа");
+    admin = true; $("panel").hidden = false; say("Вы вошли как админ."); showResults();
+  } catch (e) { say(e.message); }
+};
+
+function shrink(file) {
+  if (!file) return Promise.resolve("");
+  return new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 320 / Math.max(img.width, img.height)), cv = el("canvas");
+      cv.width = img.width * k; cv.height = img.height * k;
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      ok(cv.toDataURL("image/jpeg", 0.7));
+    };
+    img.onerror = () => no(new Error("Не удалось открыть фото"));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+$("add").onclick = async () => {
+  try {
+    const name = $("name").value.trim();
+    if (!name) throw new Error("Введите имя номинанта");
+    const photo = await shrink($("photo").files[0]);
+    await q(sb.from("nominees").insert({ cat: $("cat").value, name, photo }));
+    $("name").value = ""; $("photo").value = ""; await load();
+  } catch (e) { say(e.message); }
+};
+
+if (window.supabase && !SUPABASE_URL.includes("ВАШ_")) {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  load().catch(e => say(e.message));
+} else {
+  say("Сайт ещё не подключён к базе: впишите ключи Supabase в index.html.");
+  draw();
+}
+</script>
+</body>
+</html>
