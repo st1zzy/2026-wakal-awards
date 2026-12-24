@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wakal Awards</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#100c2a;color:#f4f1ff;font:16px/1.6 Manrope,system-ui,sans-serif}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.15}
+header{background:radial-gradient(ellipse 55% 75% at 50% 0,#6a55b8,transparent 70%),#08051a;text-align:center;padding:64px 20px 80px}
+h1{font-size:clamp(3rem,15vw,9rem);font-weight:800;color:#f2c14e}
+header p{max-width:34em;margin:24px auto 32px}
+section{max-width:860px;margin:auto;padding:40px 20px}
+h2{font-size:clamp(1.6rem,6vw,2.4rem);font-weight:400;margin-bottom:24px}
+details{border-bottom:1px solid #332b63;padding:18px 0}
+summary{cursor:pointer;font:400 1.15rem Unbounded,system-ui,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.card{border:2px solid #332b63;border-radius:14px;padding:8px;text-align:center;background:none;color:inherit;font:inherit;cursor:pointer}
+.card.on{border-color:#f2c14e;background:#1b1440}
+.card img,.ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:#332b63}
+.card:disabled{cursor:default}
+button,input,select{font:inherit;color:#f4f1ff;background:#1b1440;border:1px solid #554b8f;border-radius:20px;padding:8px 14px;max-width:100%}
+.btn{background:#f2c14e;color:#1b1440;font-weight:700;border:0;padding:14px 28px;border-radius:40px;cursor:pointer;margin-top:24px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.muted{color:#b3adcf}
+[hidden]{display:none!important}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #f2c14e;outline-offset:3px}
+ol{padding-left:1.3em}li{padding:0 0 16px 8px}li::marker{color:#f2c14e;font-weight:700}li b{display:block}
+footer{border-top:1px solid #332b63;text-align:center;padding:32px 20px;color:#b3adcf}
+</style>
+</head>
+<body>
+<header>
+  <h1>Wakal<br>Awards</h1>
+  <p>Премия, которая отмечает тех, кто сделал этот год ярким.</p>
+</header>
+<section>
+  <h2>Голосование</h2>
+  <p class="muted" id="status" role="status">Загрузка…</p>
+  <div id="cats"></div>
+  <button class="btn" id="confirm" hidden>Подтверждаю свой выбор</button>
+</section>
+<section>
+  <h2>Как проходит премия</h2>
+  <ol>
+    <li><b>Приём заявок</b><span class="muted">Участники предлагают кандидатов.</span></li>
+    <li><b>Голосование</b><span class="muted">Зрители выбирают лучших.</span></li>
+    <li><b>Церемония</b><span class="muted">Объявляем победителей и вручаем награды.</span></li>
+  </ol>
+</section>
+<section>
+  <h2>Церемония</h2>
+  <p><b>Дата:</b> 30.12.2026<br><b>Место проведения номинации:</b> Дома у Махамбета</p>
+</section>
+<section>
+  <details id="adm"><summary>Админка</summary>
+    <div class="row"><input id="email" type="email" placeholder="Email админа"><input id="pass" type="password" placeholder="Пароль"><button id="login">Войти</button></div>
+    <div id="panel" hidden>
+      <div class="row"><select id="cat"></select><input id="name" placeholder="Имя номинанта" maxlength="60"><input id="photo" type="file" accept="image/*"><button id="add">Добавить</button></div>
+      <h3>Голоса</h3>
+      <div id="results"></div>
+    </div>
+  </details>
+</section>
+<footer>Wakal Awards</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Вставьте свои значения из Supabase (Project Settings -> API)
+const SUPABASE_URL = "https://ВАШ_ПРОЕКТ.supabase.co";
+const SUPABASE_KEY = "ВАШ_PUBLISHABLE_KEY";
+
+const CATS = ["Wakal of the year","Человек мем года","Ублюдок года","Wakal_Jr. of the year","Пьяница года","Грязнулька года"];
+const $ = id => document.getElementById(id);
+const el = (t, text, cls) => { const e = document.createElement(t); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const say = t => $("status").textContent = t;
+const q = async p => { const { data, error } = await p; if (error) throw error; return data; };
+
+let sb, noms = [], picks = {}, sent = false, admin = false, voter = localStorage.getItem("wakal_voter");
+if (!voter) { voter = crypto.randomUUID() + crypto.randomUUID(); localStorage.setItem("wakal_voter", voter); }
+CATS.forEach(c => $("cat").add(new Option(c, c)));
+
+function draw() {
+  const open = [...$("cats").children].map(d => d.open);
+  $("cats").replaceChildren(...CATS.map((c, k) => {
+    const box = el("details"), grid = el("div", "", "grid");
+    box.open = open.length ? open[k] : k === 0;
+    const list = noms.filter(n => n.cat === c);
+    for (const n of list) {
+      const b = el("button", "", "card" + (picks[c] === n.id ? " on" : ""));
+      b.type = "button"; b.disabled = sent;
+      if (n.photo) { const i = el("img"); i.src = n.photo; i.alt = n.name; b.append(i); } else b.append(el("div", "", "ph"));
+      b.append(el("b", n.name));
+      b.setAttribute("aria-pressed", picks[c] === n.id);
+      b.onclick = () => { picks[c] = n.id; draw(); };
+      grid.append(b);
+    }
+    box.append(el("summary", c), list.length ? grid : el("p", "Номинанты скоро появятся.", "muted"));
+    return box;
+  }));
+  const n = Object.keys(picks).length;
+  $("confirm").hidden = sent || !noms.length;
+  $("confirm").disabled = !n;
+  $("confirm").textContent = "Подтверждаю свой выбор (" + n + " из " + CATS.length + ")";
+}
+
+async function load() {
+  noms = await q(sb.from("nominees").select("*").order("id"));
+  const mine = await q(sb.rpc("my_votes", { p_voter: voter }));
+  if (mine.length) { sent = true; mine.forEach(v => picks[v.cat] = v.nominee); say("Спасибо, ваш голос принят."); }
+  else say("Нажмите на понравившегося в каждой номинации, затем подтвердите выбор.");
+  draw();
+  if (admin) showResults();
+}
+
+$("confirm").onclick = async () => {
+  $("confirm").disabled = true;
+  try {
+    await q(sb.rpc("submit_votes", { p_voter: voter, p_nominees: Object.values(picks) }));
+    sent = true; say("Спасибо, ваш голос принят."); draw();
+  } catch (e) { say(e.message); $("confirm").disabled = false; }
+};
+
+async function showResults() {
+  const votes = await q(sb.from("votes").select("*"));
+  const out = $("results");
+  out.replaceChildren(el("p", "Проголосовало человек: " + new Set(votes.map(v => v.voter)).size));
+  for (const c of CATS) {
+    out.append(el("h3", c));
+    noms.filter(n => n.cat === c).map(n => [n, votes.filter(v => v.nominee === n.id).length]).sort((a, b) => b[1] - a[1]).forEach(([n, k]) => {
+      const p = el("p", n.name + ": " + k + " "), d = el("button", "Удалить");
+      d.onclick = async () => {
+        if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = "Точно удалить?"; return; }
+        try { await q(sb.from("nominees").delete().eq("id", n.id)); await load(); } catch (e) { say(e.message); }
+      };
+      p.append(d); out.append(p);
+    });
+  }
+}
+
+$("login").onclick = async () => {
+  try {
+    await q(sb.auth.signInWithPassword({ email: $("email").value, password: $("pass").value }));
+    if (!await q(sb.rpc("is_admin"))) throw new Error("Нет прав админа");
+    admin = true; $("panel").hidden = false; say("Вы вошли как админ."); showResults();
+  } catch (e) { say(e.message); }
+};
+
+function shrink(file) {
+  if (!file) return Promise.resolve("");
+  return new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 320 / Math.max(img.width, img.height)), cv = el("canvas");
+      cv.width = img.width * k; cv.height = img.height * k;
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      ok(cv.toDataURL("image/jpeg", 0.7));
+    };
+    img.onerror = () => no(new Error("Не удалось открыть фото"));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+$("add").onclick = async () => {
+  try {
+    const name = $("name").value.trim();
+    if (!name) throw new Error("Введите имя номинанта");
+    const photo = await shrink($("photo").files[0]);
+    await q(sb.from("nominees").insert({ cat: $("cat").value, name, photo }));
+    $("name").value = ""; $("photo").value = ""; await load();
+  } catch (e) { say(e.message); }
+};
+
+if (window.supabase && !SUPABASE_URL.includes("ВАШ_")) {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  load().catch(e => say(e.message));
+} else {
+  say("Сайт ещё не подключён к базе: впишите ключи Supabase в index.html.");
+  draw();
+}
+</script>
+</body>
+</html>
