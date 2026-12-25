@@ -55,7 +55,7 @@ try {
   }
   Publish-SiteMap 'portraits' $thumbs
   Publish-SiteMap 'backgrounds' @('assets/bg-1000.jpg','assets/bg-2000.jpg')
-  Publish-SiteMap 'site' @('index.html','admin.html','admin.js','server.cjs','auth.cjs','categories.js','schema.sql','gallery.html=design/Dark-Fantasy/index.html')
+  Publish-SiteMap 'site' @('index.html','admin.html','admin.js','server.cjs','auth.cjs','categories.js','schema.sql','gallery.html=design/Dark-Fantasy/index.html','portrait.js=design/Dark-Fantasy/portrait.js')
   kubectl --context $context apply $dryRun -f cluster.yaml -f admin-route.yaml
   Check-Kube
   if ($ValidateOnly) {return}

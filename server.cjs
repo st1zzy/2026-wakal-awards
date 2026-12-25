@@ -28,10 +28,11 @@ const versions = new Map(portraits.map(file=>[file,hash(readFileSync(join(portra
 // The offline edition holds the cast and its layout. Only nominated portraits
 // get public URLs, and the local before/after comparison stays offline.
 const gallery = readFileSync(join(__dirname,LOCAL?'design/Dark-Fantasy/index.html':'gallery.html'),'utf8')
+  .replace('src="portrait.js"','src="/portrait.js"')
   .replace(/ *\/\/ local-preview-start[\s\S]*?\/\/ local-preview-end/,'');
 const castTag = /<script type="application\/json" id="cast">([\s\S]*?)<\/script>/;
 const cast = JSON.parse(gallery.match(castTag)[1]);
-function publicGallery(){
+function publicCast(){
   const assigned = new Map(sql("SELECT photo,min(id) AS id FROM nominees WHERE photo<>'' AND photo NOT LIKE 'data:%' GROUP BY photo")
     .all().map(n=>[n.photo,n.id]));
   const members = [];
@@ -42,6 +43,10 @@ function publicGallery(){
     const url='/photo/'+id, version='?v='+versions.get(file);
     members.push({...person,photo:url+version,full:url+'/full'+version});
   }
+  return members;
+}
+function publicGallery(){
+  const members=publicCast();
   const data=JSON.stringify(members).replaceAll('<','\\u003c');
   const page=members.length===cast.length ? gallery : gallery.replace(
     /<div class="chronicle">[\s\S]*?<\/div>/,
@@ -99,6 +104,7 @@ function submit(uid,ids,voterName) {
 }
 const files = new Map([
   ['/', ['index.html','text/html; charset=utf-8']],
+  ['/portrait.js',[LOCAL?'design/Dark-Fantasy/portrait.js':'portrait.js','text/javascript; charset=utf-8']],
   ['/categories.js',['categories.js','text/javascript; charset=utf-8']],
   ['/assets/bg-1000.jpg',['assets/bg-1000.jpg','image/jpeg']],
   ['/assets/bg-2000.jpg',['assets/bg-2000.jpg','image/jpeg']]
@@ -106,7 +112,7 @@ const files = new Map([
 function nominees() {
   return sql("SELECT id,cat,name,CASE WHEN photo LIKE 'data:%' THEN 'upload' ELSE photo END AS photo FROM nominees ORDER BY id").all().map(n=>{
     const v=versions.get(n.photo);
-    return {...n,photo:n.photo?'/photo/'+n.id+(v?'?v='+v:''):''};
+    return {...n,character:v?n.photo.split('.')[0]:undefined,photo:n.photo?'/photo/'+n.id+(v?'?v='+v:''):''};
   });
 }
 for(const file of portraits){
@@ -270,7 +276,7 @@ async function serve(req,res,isAdmin) {
   }
   if(get && path==='/api/ballot'){
     const uid=voter(req,res);
-    return send(res,{nominees:nominees(), sent:!!sql('SELECT 1 FROM ballots WHERE voter=?').get(uid),
+    return send(res,{nominees:nominees(),characters:publicCast(),sent:!!sql('SELECT 1 FROM ballots WHERE voter=?').get(uid),
       votes:sql('SELECT cat,nominee FROM votes WHERE voter=?').all(uid)});
   }
   if(req.method==='POST' && path==='/api/votes'){

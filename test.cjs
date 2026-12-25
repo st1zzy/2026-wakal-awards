@@ -91,6 +91,10 @@ test('Управление, выдача фото, атомарность и с�
     return JSON.parse(page.match(/<script type="application\/json" id="cast">([\s\S]*?)<\/script>/)[1]);
   };
   assert.deepEqual(await gallery(),[]);
+  assert.deepEqual((await (await read('/api/ballot')).json()).characters,[]);
+  assert.match(await (await read('/')).text(),/src="\/portrait\.js"/);
+  assert.match(await (await read('/gallery/')).text(),/src="\/portrait\.js"/);
+  assert.match((await read('/portrait.js')).headers.get('content-type'),/javascript/);
   assert.equal((await read('/gallery/portraits/09.png')).status,404);
   assert.equal((await read('/photo/1/full')).status,404);
   const roster=(version=state.version)=>post('/api/admin/roster',{version,people},admin);
@@ -120,7 +124,11 @@ test('Управление, выдача фото, атомарность и с�
   assert.equal((await add('A')).status,409);
   const startVote=await read('/api/ballot');
   const browser={Cookie:startVote.headers.get('set-cookie').split(';')[0]};
-  const {nominees}=await startVote.json();
+  const {nominees,characters:ballotCharacters}=await startVote.json();
+  assert.deepEqual(ballotCharacters,characters);
+  assert.deepEqual(nominees.filter(n=>n.name==='A').map(n=>n.character),['00','00']);
+  assert.equal(nominees.find(n=>n.name==='B').character,'01');
+  assert.equal(nominees.find(n=>n.name==='D').character,undefined);
   assert.equal(nominees.length,4);
   assert.ok((await (await read(nominees[0].photo)).arrayBuffer()).byteLength>3000);
   const vote=nominees=>post('/api/votes',{nominees,voterName:'  Әли   Жан-Омар  '},browser);

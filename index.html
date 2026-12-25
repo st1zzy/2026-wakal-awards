@@ -97,15 +97,23 @@ h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1;letter-spacing
 .cur span{color:var(--muted);font-size:15px;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
 /* белые карточки номинантов — второстепенный белый */
-.nom{all:unset;cursor:pointer;display:block;background:var(--white);color:var(--ink);border-radius:12px;padding:10px 10px 16px;box-shadow:0 0 0 1px rgba(255,255,255,.1);transition:box-shadow .2s}
-.nom .ph{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#f3ebe6;display:grid;place-items:center;font:800 clamp(2rem,4vw,3.4rem) var(--display);color:#d9c4bc;letter-spacing:-.04em}
-.nom .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.nom .cta{position:absolute;left:50%;bottom:14px;transform:translate(-50%,8px);opacity:0;background:var(--ink);color:var(--white);font:500 14px var(--text);letter-spacing:0;padding:9px 18px;border-radius:999px;transition:opacity .2s,transform .2s;white-space:nowrap}
-.nom:hover .cta,.nom:focus-visible .cta{opacity:1;transform:translate(-50%,0)}
-.nom b{display:block;font:500 1.05rem/1.25 var(--display);letter-spacing:-.02em;margin:14px 6px 0}
+html.viewing-portrait{overflow:hidden}
+.nom{display:flex;flex-direction:column;min-width:0;background:var(--white);color:var(--ink);border-radius:12px;padding:10px;box-shadow:0 0 0 1px rgba(255,255,255,.1);transition:box-shadow .2s}
+.nom .ph{position:relative;width:100%;aspect-ratio:1;flex:none;border:0;border-radius:8px;overflow:hidden;background:#f3ebe6;display:grid;place-items:center;font:800 clamp(2rem,4vw,3.4rem) var(--display);color:#d9c4bc;letter-spacing:-.04em}
+.nom button.ph{cursor:pointer;touch-action:manipulation}
+.nom .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
+.view-icon{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;border-radius:50%;width:34px;height:34px;border:1px solid #ffe0a973;color:#ffedcd;background:#18060bd9;transition:color .2s,background .2s}
+@media(hover:hover){
+  .nom .ph:hover img{transform:scale(1.035)}
+  .nom .ph:hover .view-icon{background:var(--gold);color:var(--ink)}
+  .nom:not(.on) .pick:enabled:hover .cta{background:var(--wine);color:white}
+}
+.nom .pick{flex:1;display:flex;flex-direction:column;align-items:stretch;width:100%;padding:0;background:none;border:0;text-align:center;cursor:pointer;touch-action:manipulation}
+.nom .pick:disabled{cursor:default}
+.nom b{display:block;font:500 clamp(.88rem,1.25vw,1.05rem)/1.25 var(--display);letter-spacing:-.02em;margin:14px 2px;overflow-wrap:anywhere}
+.nom .cta{margin-top:auto;background:#f7eeeb;color:var(--wine);font:600 15px var(--text);padding:11px 4px;border-radius:8px;transition:background .2s,color .2s}
 .nom.on{box-shadow:0 0 0 3px var(--gold),0 14px 40px rgba(232,184,102,.18)}
-.nom.on .cta{opacity:1;transform:translate(-50%,0);background:var(--gold);color:var(--ink);font-weight:600}
-.nom:disabled{cursor:default}
+.nom.on .cta{background:var(--gold);color:var(--ink)}
 .nom.ghost{background:transparent;color:var(--muted);box-shadow:0 0 0 1px var(--line) inset;cursor:default}
 .nom.ghost .ph{background:repeating-linear-gradient(135deg,rgba(232,184,102,.07) 0 10px,rgba(232,184,102,.03) 10px 20px);font:500 14px var(--text);color:var(--muted);letter-spacing:0}
 .nom.ghost b{color:var(--muted)}
@@ -197,8 +205,10 @@ p.next{color:var(--muted)}
   .cat .info b{text-align:left}
   .vote{margin-top:88px;padding:72px 0 120px}
   .grid{grid-template-columns:1fr 1fr;gap:12px}
-  .nom .cta{display:none}
-  .nom.on .cta{display:block;font-size:12px;padding:6px 12px;bottom:8px}
+  .nom{padding:7px}
+  .nom b{margin:11px 0;font-size:clamp(.75rem,3.4vw,1rem)}
+  .nom .cta{font-size:14px}
+  .view-icon{width:30px;height:30px;bottom:6px;right:6px}
   .steps{grid-template-columns:1fr}
   .step,.step+.step{padding:24px 0 32px;border-left:0;border-bottom:1px solid var(--line)}
   .step h3{margin-top:16px}
@@ -343,6 +353,7 @@ p.next{color:var(--muted)}
 </dialog>
 
 <script src="/categories.js"></script>
+<script src="/portrait.js"></script>
 <script>
 // фрагмент акварели для карточки каждой номинации
 const POS = ["12% 18%","78% 28%","46% 62%","8% 88%","92% 84%","58% 8%"];
@@ -355,7 +366,9 @@ const say = t => $("status").textContent = t;
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
 const initials = s => s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 
-let noms = [], picks = {}, sent = false, active = CATS[0];
+let noms = [], characters = [], picks = {}, sent = false, active = CATS[0];
+// Keep voting available even if the optional portrait script could not load.
+const viewer = typeof portraitViewer === "undefined" ? null : portraitViewer;
 
 // статика: счётчики, бегущая строка
 $("catCount").textContent = CATS.length;
@@ -400,19 +413,46 @@ function draw() {
 
   // номинанты активной номинации
   const list = noms.filter(n => n.cat === active);
+  const profiles = new Map(characters.map(p => [p.id, p]));
+  const withPhotos = list.filter(n => n.photo);
+  const slides = withPhotos.map(n => profiles.get(n.character) ||
+    {name: n.name, role: n.cat, photo: n.photo, full: n.photo});
   const cur = el("div", "", "cur");
   cur.append(el("h3", active), el("span", list.length ? list.length + " " + plural(list.length, "номинант", "номинанта", "номинантов") : ""));
   const grid = el("div", "", "grid");
   for (const n of list) {
     const on = picks[active] === n.id;
-    const b = el("button", "", "nom" + (on ? " on" : "")), ph = el("div", initials(n.name), "ph");
-    b.type = "button"; b.disabled = sent;
-    if (n.photo) { const i = el("img"); i.src = n.photo; i.alt = ""; ph.append(i); }
-    ph.append(el("span", on ? "Ваш выбор" : "Выбрать", "cta"));
-    b.append(ph, el("b", n.name));
-    b.setAttribute("aria-pressed", on);
-    b.onclick = () => { picks[active] = n.id; draw(); };
-    grid.append(b);
+    const card = el("div", "", "nom" + (on ? " on" : ""));
+    const ph = el(n.photo ? "button" : "div", initials(n.name), "ph");
+    if (n.photo) {
+      ph.type = "button";
+      ph.setAttribute("aria-label", "Открыть карточку — " + n.name);
+      if (viewer) ph.setAttribute("aria-haspopup", "dialog");
+      const image = el("img");
+      image.src = n.photo;
+      image.alt = "";
+      const icon = el("span", "", "view-icon");
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      ph.append(image, icon);
+      ph.onclick = () => {
+        if (viewer) viewer.open(slides, withPhotos.indexOf(n));
+        else window.open(n.character ? "/gallery#" + n.character : n.photo, "_blank", "noopener");
+      };
+    }
+    const choose = el("button", "", "pick");
+    choose.type = "button";
+    choose.disabled = sent;
+    choose.setAttribute("aria-pressed", on);
+    choose.append(el("b", n.name));
+    if (!sent || on) choose.append(el("span", on ? "✓ Ваш выбор" : "Выбрать", "cta"));
+    choose.onclick = () => {
+      picks[active] = n.id;
+      draw();
+      $("cats").querySelector(".pick[aria-pressed=true]").focus({preventScroll:true});
+    };
+    card.append(ph, choose);
+    grid.append(card);
   }
   if (!list.length && !noms.length) {
     for (let i = 0; i < 4; i++) {
@@ -452,21 +492,23 @@ async function request(path, body) {
 const dialog = $("voteDialog");
 let loading = false, loaded = false, submitting = false, lastLoad = 0;
 async function load() {
-  if (loading || submitting || dialog.open || document.hidden) return;
+  if (loading || submitting || dialog.open || viewer?.active || document.hidden) return;
   loading = true;
   try {
     const data = await request("/api/ballot");
-    if (submitting || dialog.open || (sent && !data.sent)) return;
+    if (submitting || dialog.open || viewer?.active || (sent && !data.sent)) return;
     lastLoad = Date.now();
-    if (loaded && sent === data.sent && JSON.stringify(noms) === JSON.stringify(data.nominees)) return;
+    if (loaded && sent === data.sent && JSON.stringify(noms) === JSON.stringify(data.nominees)
+        && JSON.stringify(characters) === JSON.stringify(data.characters)) return;
     noms = data.nominees;
+    characters = data.characters || [];
     sent = data.sent;
     picks = sent ? Object.fromEntries(data.votes.map(v => [v.cat, v.nominee])) :
       Object.fromEntries(Object.entries(picks).filter(([cat, id]) => noms.some(n => n.id === id && n.cat === cat)));
     if (!noms.some(n => n.cat === active)) active = CATS.find(c => noms.some(n => n.cat === c)) || CATS[0];
     loaded = true;
     say(sent ? "Голоса отправлены. Спасибо!" : noms.length ?
-      "Выберите по одному человеку в номинации. Перед отправкой укажите своё имя. Организатор увидит ваш выбор." :
+      "Нажмите на фото, чтобы прочитать о персонаже. Для голоса нажмите «Выбрать» под фото. Перед отправкой укажите своё имя. Организатор увидит ваш выбор." :
       "Список номинантов появится здесь.");
     draw();
   } catch {
