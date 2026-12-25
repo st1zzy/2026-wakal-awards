@@ -1,0 +1,166 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wakal-awards
+  labels: {gateway-access: "true"}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: isolated
+  namespace: wakal-awards
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  egress: []
+  ingress:
+    - from:
+        - ipBlock: {cidr: 35.191.0.0/16}
+        - ipBlock: {cidr: 130.211.0.0/22}
+      ports: [{port: 8080, protocol: TCP}, {port: 8081, protocol: TCP}]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: ballots, namespace: wakal-awards}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: standard-rwo
+  resources:
+    requests: {storage: 10Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: wakal, namespace: wakal-awards}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: wakal}
+  template:
+    metadata:
+      labels: {app: wakal}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: web
+          image: node:24-alpine
+          command: ["node", "/app/server.cjs"]
+          env:
+            - name: DB_PATH
+              value: /data/votes.db
+            - name: ADMIN_KEY
+              valueFrom:
+                secretKeyRef: {name: wakal-admin, key: key}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi, ephemeral-storage: 100Mi}
+            limits: {cpu: 500m, memory: 512Mi, ephemeral-storage: 200Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          ports: [{containerPort: 8080}, {containerPort: 8081}]
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          volumeMounts:
+            - {name: app, mountPath: /app, readOnly: true}
+            - {name: gallery, mountPath: /large, readOnly: true}
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: gallery
+          projected:
+            sources:
+              - configMap: {name: portraits-hd-1}
+              - configMap: {name: portraits-hd-2}
+              - configMap: {name: portraits-hd-3}
+              - configMap: {name: portraits-hd-4}
+        - name: data
+          persistentVolumeClaim: {claimName: ballots}
+        - name: app
+          projected:
+            sources:
+              - configMap: {name: site}
+              - configMap:
+                  name: backgrounds
+                  items:
+                    - {key: bg-1000.jpg, path: assets/bg-1000.jpg}
+                    - {key: bg-2000.jpg, path: assets/bg-2000.jpg}
+              - configMap:
+                  name: portraits
+                  items:
+                    - {key: 00.jpg, path: assets/portraits/00.jpg}
+                    - {key: 01.jpg, path: assets/portraits/01.jpg}
+                    - {key: 02-left.jpg, path: assets/portraits/02-left.jpg}
+                    - {key: 03.jpg, path: assets/portraits/03.jpg}
+                    - {key: 04.jpg, path: assets/portraits/04.jpg}
+                    - {key: 05.jpg, path: assets/portraits/05.jpg}
+                    - {key: 08.jpg, path: assets/portraits/08.jpg}
+                    - {key: 09.jpg, path: assets/portraits/09.jpg}
+                    - {key: 10.jpg, path: assets/portraits/10.jpg}
+                    - {key: 11.jpg, path: assets/portraits/11.jpg}
+                    - {key: 12.jpg, path: assets/portraits/12.jpg}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: wakal, namespace: wakal-awards}
+spec:
+  selector: {app: wakal}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: networking.gke.io/v1
+kind: HealthCheckPolicy
+metadata: {name: wakal, namespace: wakal-awards}
+spec:
+  default:
+    config:
+      type: HTTP
+      httpHealthCheck: {port: 8080, requestPath: /healthz}
+  targetRef: {group: "", kind: Service, name: wakal}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: wakal, namespace: wakal-awards}
+spec:
+  parentRefs:
+    - name: dev
+      namespace: gateway
+      sectionName: https
+  hostnames: [2026.wakalawards.live, wakalawards.live, www.wakalawards.live]
+  rules:
+    - backendRefs:
+        - name: wakal
+          port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata: {name: wakal-admin-web, namespace: wakal-awards}
+spec:
+  selector: {app: wakal}
+  ports:
+    - name: http
+      port: 8081
+      targetPort: 8081
+---
+apiVersion: networking.gke.io/v1
+kind: HealthCheckPolicy
+metadata: {name: wakal-admin-web, namespace: wakal-awards}
+spec:
+  default:
+    config:
+      type: HTTP
+      httpHealthCheck: {port: 8081, requestPath: /healthz}
+  targetRef: {group: "", kind: Service, name: wakal-admin-web}

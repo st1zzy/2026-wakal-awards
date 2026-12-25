@@ -3,3 +3,16 @@ Thumbs.db
 desktop.ini
 node_modules/
 .env
+
+/_backup/
+/output/
+/assets/portrait-wakal*.png
+/assets/portraits/
+*.db-journal
+*.sqlite
+*.sqlite3
+.env.*
+*.db
+*.db-shm
+*.db-wal
+/.kube-context

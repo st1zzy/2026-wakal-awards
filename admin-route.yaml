@@ -1,0 +1,14 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: wakal-admin-web, namespace: wakal-awards}
+spec:
+  parentRefs:
+    - name: dev
+      namespace: gateway
+      sectionName: https
+  hostnames: [admin.2026.wakalawards.live]
+  rules:
+    - backendRefs:
+        - name: wakal-admin-web
+          port: 8081

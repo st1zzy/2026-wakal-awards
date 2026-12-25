@@ -53,6 +53,8 @@ h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1;letter-spacing
 .title span+span{padding-left:.9em}
 .meta{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:24px;margin-top:64px;padding:24px 0 48px;border-top:1px solid var(--gold)}
 .meta p{font-size:clamp(1.05rem,1.4vw,1.3rem);max-width:22em;font-weight:500;line-height:1.35}
+.meta a{display:inline-block;color:var(--gold);margin-top:10px;border-bottom:1px solid currentColor;font-size:1rem}
+.meta a:hover{color:var(--white)}
 .meta dt{color:var(--muted);font-size:14px}
 .meta dd{font:500 clamp(1rem,1.3vw,1.2rem)/1.3 var(--display);letter-spacing:-.02em;margin-top:6px;color:var(--gold)}
 
@@ -114,6 +116,21 @@ p.next{color:var(--muted)}
 .bar span{font-weight:600;font-size:15px}
 .bar .pill{background:var(--wine);border-color:var(--wine);color:var(--white);font-weight:600}
 .bar .pill:hover{background:var(--ink);border-color:var(--ink);color:var(--gold)}
+.ballot{position:fixed;margin:auto;width:min(470px,100% - 24px);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(20px,5vw,34px);border:1px solid var(--line);border-radius:22px;color:var(--white);background:var(--bg);box-shadow:0 18px 80px #10000480}
+.ballot::backdrop{background:rgba(16,0,4,.76)}
+.ballot h2{font-size:clamp(22px,5vw,28px);line-height:1.2}
+.ballot label{display:block;font-weight:600;margin:18px 0 6px}
+.ballot input{width:100%;padding:12px 14px;color:var(--white);background:var(--deep);border:1px solid var(--gold);border-radius:10px;font-size:17px}
+.ballot p{font-size:15px;color:var(--muted);margin-top:10px;line-height:1.4}
+.ballot #voteError{color:var(--gold)}
+.ballot #voteError:empty{display:none}
+.review{margin-top:18px;border-bottom:1px solid var(--line)}
+.review div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;padding:7px 0;border-top:1px solid var(--line)}
+.review span{color:var(--muted)}
+.review b{text-align:right;overflow-wrap:anywhere;max-width:55%}
+.ballotActions{display:flex;flex-wrap:wrap-reverse;gap:10px;margin-top:22px}
+.ballotActions button{justify-content:center;flex:auto}
+@media(max-width:380px){.bar .pill,.ballot .pill{padding:0 14px}.bar span{font-size:13px}}
 .dots{display:flex;gap:5px}
 .dots i{width:8px;height:8px;border-radius:50%;background:#e6d9d3}
 .dots i.on{background:var(--wine)}
@@ -146,24 +163,6 @@ p.next{color:var(--muted)}
 .card-side .pill.dark{background:var(--wine);border-color:var(--wine);color:var(--white)}
 .card-side .pill.dark:hover{background:var(--ink);border-color:var(--ink);color:var(--gold)}
 
-/* admin */
-.adm{padding:120px 0 0}
-.adm details{border-top:1px solid var(--line);padding:22px 0}
-.adm summary{cursor:pointer;color:var(--muted);font-size:15px;list-style:none;width:max-content}
-.adm summary::-webkit-details-marker{display:none}
-.adm summary::before{content:"+ "}
-.adm details[open] summary::before{content:"− "}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-.row input,.row select{height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--white);max-width:100%}
-.row input::placeholder{color:var(--muted)}
-.row select option{background:var(--surface)}
-.row input[type=file]{padding:9px 14px}
-#results{margin-top:12px}
-#results h3{font-size:1.1rem;letter-spacing:-.02em;margin:24px 0 8px;color:var(--gold)}
-#results p{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
-#results button{margin-left:auto;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px}
-#results button[data-sure]{border-color:var(--gold);color:var(--gold)}
-
 /* footer: акварель внутри букв переехала сюда */
 .foot{background:var(--deep);color:var(--white);margin-top:24px;padding:80px 0 32px;border-top:1px solid var(--line)}
 .foot .big{font:800 clamp(3rem,13.5vw,13rem)/.85 var(--display);letter-spacing:-.06em;color:var(--gold);background:url(assets/bg-2000.jpg) 50% 50%/cover;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:brightness(1.12)}
@@ -176,6 +175,8 @@ p.next{color:var(--muted)}
 .foot .end a:hover{color:var(--gold)}
 
 @media (max-width:1100px){
+  .nav{display:none}
+  .top .wrap{justify-content:space-between}
   .meta{grid-template-columns:1fr 1fr}
   .meta p{grid-column:1/-1}
   .grid{grid-template-columns:repeat(3,1fr)}
@@ -183,8 +184,6 @@ p.next{color:var(--muted)}
 }
 @media (max-width:780px){
   :root{--wrap:calc(100% - 32px)}
-  .nav{display:none}
-  .top .wrap{justify-content:space-between}
   .top .pill{height:40px;padding:0 18px}
   .hero{padding-top:48px}
   .title{font-size:19.5vw}
@@ -211,7 +210,12 @@ p.next{color:var(--muted)}
   .bar{gap:12px;padding-left:18px;bottom:12px}
   .dots{display:none}
 }
-@media (max-width:420px){.cats{grid-template-columns:1fr}.cat .thumb{aspect-ratio:16/9}}
+@media (max-width:420px){
+  .cats{grid-template-columns:1fr}.cat .thumb{aspect-ratio:16/9}
+  .top .wrap{gap:8px}.logo{gap:6px;font-size:clamp(12px,3.75vw,15px)}
+  .logo i{width:30px;height:30px}.top .pill{font-size:14px;padding:0 12px}
+  .pill.next{max-width:100%;white-space:normal;height:auto;min-height:44px;padding:10px 16px}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .ticker div{animation:none}
@@ -225,6 +229,7 @@ p.next{color:var(--muted)}
     <a class="logo" href="#"><i>W</i>Wakal Awards</a>
     <nav class="nav" aria-label="Разделы">
       <a href="#nominations">Номинации</a>
+      <a href="/gallery" target="_blank" rel="noopener">Галерея</a>
       <a href="#vote">Голосование</a>
       <a href="#how">Как проходит</a>
       <a href="#ceremony">Церемония</a>
@@ -238,7 +243,7 @@ p.next{color:var(--muted)}
    <div class="wrap">
     <h1 class="title" id="t"><span>Wakal</span><span>Awards</span></h1>
     <div class="meta">
-      <p>Премия, которая отмечает тех, кто сделал этот год ярким.</p>
+      <p>Премия, которая отмечает тех, кто сделал этот год ярким.<br><a href="/gallery" target="_blank" rel="noopener">Галерея «Орден проклятых» ↗</a></p>
       <dl><dt>Церемония</dt><dd>30.12.2026</dd></dl>
       <dl><dt>Место</dt><dd>Дома у Махамбета</dd></dl>
       <dl><dt>Номинаций</dt><dd id="catCount">6</dd></dl>
@@ -267,6 +272,7 @@ p.next{color:var(--muted)}
           <h2 id="vh">Голосование</h2>
           <p class="status" id="status" role="status">Загрузка…</p>
         </div>
+        <a class="pill" href="/gallery" target="_blank" rel="noopener">Галерея персонажей ↗</a>
       </div>
       <div class="tabs" id="tabs" aria-label="Номинации"></div>
       <div id="cats"></div>
@@ -301,16 +307,6 @@ p.next{color:var(--muted)}
     </div>
   </section>
 
-  <section class="adm wrap">
-    <details id="adm"><summary>Админка</summary>
-      <div class="row"><input id="email" type="email" placeholder="Email админа" autocomplete="username"><input id="pass" type="password" placeholder="Пароль" autocomplete="current-password"><button class="pill dark" id="login">Войти</button></div>
-      <div id="panel" hidden>
-        <div class="row"><select id="cat"></select><input id="name" placeholder="Имя номинанта" maxlength="60"><input id="photo" type="file" accept="image/*"><button class="pill dark" id="add">Добавить</button></div>
-        <h3>Голоса</h3>
-        <div id="results"></div>
-      </div>
-    </details>
-  </section>
 </main>
 
 <footer class="foot">
@@ -328,16 +324,26 @@ p.next{color:var(--muted)}
 <div class="bar" id="bar" hidden>
   <div class="dots" id="dots" aria-hidden="true"></div>
   <span id="barText"></span>
-  <button class="pill" id="confirm">Отправить голоса</button>
+  <button class="pill" id="confirm" aria-haspopup="dialog">Продолжить</button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script>
-// Вставьте свои значения из Supabase (Project Settings -> API)
-const SUPABASE_URL = "https://ВАШ_ПРОЕКТ.supabase.co";
-const SUPABASE_KEY = "ВАШ_PUBLISHABLE_KEY";
+<dialog class="ballot" id="voteDialog" aria-labelledby="voteTitle">
+  <form id="voteForm" method="dialog">
+    <h2 id="voteTitle">Ваш бюллетень</h2>
+    <div id="review" class="review"></div>
+    <label for="voterName">Ваше имя</label>
+    <input id="voterName" name="voterName" autocomplete="name" maxlength="60" required autofocus placeholder="Введите имя" aria-describedby="voteNote voteError">
+    <p id="voteNote">Организатор увидит ваше имя и за кого вы проголосовали. Другие участники этого не увидят. После отправки изменить выбор нельзя.</p>
+    <p id="voteError" role="alert"></p>
+    <div class="ballotActions">
+      <button class="pill" type="button" id="voteBack">Назад</button>
+      <button class="pill dark" type="submit" id="voteSend">Отправить голоса</button>
+    </div>
+  </form>
+</dialog>
 
-const CATS = ["Wakal of the year","Человек мем года","Ублюдок года","Wakal_Jr. of the year","Пьяница года","Грязнулька года"];
+<script src="/categories.js"></script>
+<script>
 // фрагмент акварели для карточки каждой номинации
 const POS = ["12% 18%","78% 28%","46% 62%","8% 88%","92% 84%","58% 8%"];
 const CEREMONY = new Date(2026, 11, 30);
@@ -345,13 +351,11 @@ const CEREMONY = new Date(2026, 11, 30);
 const $ = id => document.getElementById(id);
 const el = (t, text, cls) => { const e = document.createElement(t); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const say = t => $("status").textContent = t;
-const q = async p => { const { data, error } = await p; if (error) throw error; return data; };
+
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
 const initials = s => s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 
-let sb, noms = [], picks = {}, sent = false, admin = false, active = CATS[0], voter = localStorage.getItem("wakal_voter");
-if (!voter) { voter = crypto.randomUUID() + crypto.randomUUID(); localStorage.setItem("wakal_voter", voter); }
-CATS.forEach(c => $("cat").add(new Option(c, c)));
+let noms = [], picks = {}, sent = false, active = CATS[0];
 
 // статика: счётчики, бегущая строка
 $("catCount").textContent = CATS.length;
@@ -410,7 +414,7 @@ function draw() {
     b.onclick = () => { picks[active] = n.id; draw(); };
     grid.append(b);
   }
-  if (!list.length) {
+  if (!list.length && !noms.length) {
     for (let i = 0; i < 4; i++) {
       const g = el("div", "", "nom ghost");
       g.append(el("div", "Фото скоро", "ph"), el("b", "Номинант"));
@@ -436,81 +440,86 @@ function draw() {
   $("dots").replaceChildren(...CATS.map(c => el("i", "", picks[c] ? "on" : "")));
 }
 
+async function request(path, body) {
+  const response = await fetch(path, body ? {
+    method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body)
+  } : {cache: "no-store"});
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+
+const dialog = $("voteDialog");
+let loading = false, loaded = false, submitting = false, lastLoad = 0;
 async function load() {
-  noms = await q(sb.from("nominees").select("*").order("id"));
-  const mine = await q(sb.rpc("my_votes", { p_voter: voter }));
-  if (mine.length) { sent = true; mine.forEach(v => picks[v.cat] = v.nominee); say("Голоса отправлены. Спасибо!"); }
-  else say("Выберите по одному человеку в каждой номинации, затем отправьте голоса.");
-  draw();
-  if (admin) showResults();
+  if (loading || submitting || dialog.open || document.hidden) return;
+  loading = true;
+  try {
+    const data = await request("/api/ballot");
+    if (submitting || dialog.open || (sent && !data.sent)) return;
+    lastLoad = Date.now();
+    if (loaded && sent === data.sent && JSON.stringify(noms) === JSON.stringify(data.nominees)) return;
+    noms = data.nominees;
+    sent = data.sent;
+    picks = sent ? Object.fromEntries(data.votes.map(v => [v.cat, v.nominee])) :
+      Object.fromEntries(Object.entries(picks).filter(([cat, id]) => noms.some(n => n.id === id && n.cat === cat)));
+    if (!noms.some(n => n.cat === active)) active = CATS.find(c => noms.some(n => n.cat === c)) || CATS[0];
+    loaded = true;
+    say(sent ? "Голоса отправлены. Спасибо!" : noms.length ?
+      "Выберите по одному человеку в номинации. Перед отправкой укажите своё имя. Организатор увидит ваш выбор." :
+      "Список номинантов появится здесь.");
+    draw();
+  } catch {
+    if (!loaded) say("Не удалось загрузить номинации. Обновите страницу.");
+  } finally { loading = false; }
 }
 
-$("confirm").onclick = async () => {
-  $("confirm").disabled = true;
-  try {
-    await q(sb.rpc("submit_votes", { p_voter: voter, p_nominees: Object.values(picks) }));
-    sent = true; say("Голоса отправлены. Спасибо!"); draw();
-    $("vote").scrollIntoView();
-  } catch (e) { say(e.message); $("confirm").disabled = false; }
+$("confirm").onclick = () => {
+  if (sent || submitting || !Object.keys(picks).length) return;
+  $("review").replaceChildren(...CATS.filter(cat => picks[cat]).map(cat => {
+    const row = el("div");
+    row.append(el("span", cat), el("b", noms.find(n => n.id === picks[cat]).name));
+    return row;
+  }));
+  $("voteError").textContent = "";
+  dialog.showModal();
 };
-
-async function showResults() {
-  const votes = await q(sb.from("votes").select("*"));
-  const out = $("results");
-  out.replaceChildren(el("p", "Проголосовало человек: " + new Set(votes.map(v => v.voter)).size));
-  for (const c of CATS) {
-    out.append(el("h3", c));
-    noms.filter(n => n.cat === c).map(n => [n, votes.filter(v => v.nominee === n.id).length]).sort((a, b) => b[1] - a[1]).forEach(([n, k]) => {
-      const p = el("p", n.name + ": " + k + " "), d = el("button", "Удалить");
-      d.onclick = async () => {
-        if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = "Точно удалить?"; return; }
-        try { await q(sb.from("nominees").delete().eq("id", n.id)); await load(); } catch (e) { say(e.message); }
-      };
-      p.append(d); out.append(p);
-    });
+$("voteBack").onclick = () => dialog.close();
+dialog.oncancel = event => { if (submitting) event.preventDefault(); };
+dialog.onclose = () => { if (!sent) load(); };
+$("voterName").oninput = () => { $("voteError").textContent = ""; };
+$("voteForm").onsubmit = async event => {
+  event.preventDefault();
+  if (sent || submitting) return;
+  const voterName = $("voterName").value.trim();
+  if (!/\p{L}/u.test(voterName) || /[\p{Cc}\p{Cf}<>]/u.test(voterName)) {
+    $("voteError").textContent = "Укажите своё имя буквами.";
+    $("voterName").focus();
+    return;
   }
-}
-
-$("login").onclick = async () => {
+  submitting = $("voteBack").disabled = $("voteSend").disabled = $("voterName").readOnly = true;
+  $("voteError").textContent = "";
   try {
-    await q(sb.auth.signInWithPassword({ email: $("email").value, password: $("pass").value }));
-    if (!await q(sb.rpc("is_admin"))) throw new Error("Нет прав админа");
-    admin = true; $("panel").hidden = false; say("Вы вошли как админ."); showResults();
-  } catch (e) { say(e.message); }
+    await request("/api/votes", {nominees: Object.values(picks), voterName});
+    sent = true;
+    $("voteForm").reset();
+    dialog.close();
+    say("Голоса отправлены. Спасибо!");
+    draw();
+    $("vote").scrollIntoView();
+  } catch (e) {
+    $("voteError").textContent = e.message || "Не удалось отправить голоса. Попробуйте ещё раз.";
+  } finally {
+    submitting = $("voteBack").disabled = $("voteSend").disabled = $("voterName").readOnly = false;
+  }
 };
+function refresh() { if (Date.now() - lastLoad > 1500) load(); }
+document.addEventListener("visibilitychange", refresh);
+window.addEventListener("pageshow", refresh);
+window.addEventListener("focus", refresh);
+setInterval(load, 45000);
+load();
 
-function shrink(file) {
-  if (!file) return Promise.resolve("");
-  return new Promise((ok, no) => {
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, 320 / Math.max(img.width, img.height)), cv = el("canvas");
-      cv.width = img.width * k; cv.height = img.height * k;
-      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-      ok(cv.toDataURL("image/jpeg", 0.7));
-    };
-    img.onerror = () => no(new Error("Не удалось открыть фото"));
-    img.src = URL.createObjectURL(file);
-  });
-}
-
-$("add").onclick = async () => {
-  try {
-    const name = $("name").value.trim();
-    if (!name) throw new Error("Введите имя номинанта");
-    const photo = await shrink($("photo").files[0]);
-    await q(sb.from("nominees").insert({ cat: $("cat").value, name, photo }));
-    $("name").value = ""; $("photo").value = ""; await load();
-  } catch (e) { say(e.message); }
-};
-
-if (window.supabase && !SUPABASE_URL.includes("ВАШ_")) {
-  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  load().catch(e => say(e.message));
-} else {
-  say("Сайт ещё не подключён к базе: впишите ключи Supabase в index.html.");
-  draw();
-}
 </script>
 </body>
 </html>
