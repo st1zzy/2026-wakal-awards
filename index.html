@@ -494,15 +494,20 @@ let loading = false, loaded = false, submitting = false, lastLoad = 0;
 async function load() {
   if (loading || submitting || dialog.open || viewer?.active || document.hidden) return;
   loading = true;
+  const wasSent = sent;
   try {
     const data = await request("/api/ballot");
-    if (submitting || dialog.open || viewer?.active || (sent && !data.sent)) return;
+    if (submitting || dialog.open || viewer?.active || wasSent !== sent) return;
     lastLoad = Date.now();
     if (loaded && sent === data.sent && JSON.stringify(noms) === JSON.stringify(data.nominees)
         && JSON.stringify(characters) === JSON.stringify(data.characters)) return;
     noms = data.nominees;
     characters = data.characters || [];
     sent = data.sent;
+    if (wasSent && !sent) {
+      picks = {};
+      $("voterName").value = "";
+    }
     picks = sent ? Object.fromEntries(data.votes.map(v => [v.cat, v.nominee])) :
       Object.fromEntries(Object.entries(picks).filter(([cat, id]) => noms.some(n => n.id === id && n.cat === cat)));
     if (!noms.some(n => n.cat === active)) active = CATS.find(c => noms.some(n => n.cat === c)) || CATS[0];

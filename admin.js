@@ -175,15 +175,71 @@ async function scores(){
   }));
 }
 const columns={
-  ballots:{id:'№',voter_name:'Кто голосовал',submitted_at:'Отправлен'},
+  ballots:{id:'№',voter_name:'Кто голосовал',remove:'Действие',submitted_at:'Отправлен'},
   votes:{ballot:'Бюллетень',voter_name:'Кто голосовал',submitted_at:'Отправлен',cat:'Номинация',nominee:'ID',name:'За кого'},
   nominees:{id:'ID',cat:'Номинация',name:'Имя',photo:'Фото'},
   portraits:{photo:'Фото',name:'Имя'}
 };
+function localTime(timestamp){
+  return new Date(timestamp.replace(' ','T')+'Z').toLocaleString('ru');
+}
+let pendingBallot=null;
+const removeDialog=$('removeDialog');
+function askRemove(row){
+  pendingBallot={id:row.id,version:row.version};
+  $('removeTitle').textContent='Удалить бюллетень № '+row.id+'?';
+  $('removeVoter').textContent=row.voter_name||'Имя не указано';
+  $('removeTime').textContent=localTime(row.submitted_at);
+  const choices=Object.entries(row.choices);
+  $('removeChoices').replaceChildren(...choices.map(([cat,name])=>{
+    const line=node('div');
+    line.append(node('dt',cat),node('dd',name));
+    return line;
+  }));
+  const count=choices.length;
+  const votes=count===1?'1 голос':count+(count<5?' голоса':' голосов');
+  $('removeWarning').textContent='Бюллетень и '+votes+' будут удалены без возможности отмены. Участник сможет снова проголосовать в том же браузере.';
+  $('removeError').textContent='';
+  removeDialog.showModal();
+}
+$('cancelRemove').onclick=()=>removeDialog.close();
+removeDialog.oncancel=e=>{if($('confirmRemove').disabled)e.preventDefault();};
+removeDialog.onclose=()=>{pendingBallot=null;};
+$('confirmRemove').onclick=action(async()=>{
+  if(!pendingBallot||!removeDialog.open)return;
+  $('cancelRemove').disabled=$('confirmRemove').disabled=true;
+  $('removeError').textContent='';
+  let result;
+  try{
+    result=await call('ballots/delete',pendingBallot);
+  }catch(error){
+    $('removeError').textContent=error.message;
+    return;
+  }finally{
+    $('cancelRemove').disabled=$('confirmRemove').disabled=false;
+  }
+  removeDialog.close();
+  const notice='Бюллетень № '+result.id+' удалён. Удалено голосов — '+result.removed+'.';
+  $('data').replaceChildren();
+  try{
+    const [latest]=await Promise.all([call('list'),showTable(page)]);
+    if(!dirty)applyState(latest);
+    else{
+      // Keep unsaved edits to the roster and refresh only the vote locks.
+      const counts=new Map(latest.nominees.map(n=>[n.id,n.votes]));
+      for(const n of state.nominees)n.votes=counts.get(n.id)??n.votes;
+      drawRoster();
+    }
+    message(notice);
+  }catch{
+    message(notice+' Обновите страницу, чтобы увидеть изменения.');
+  }
+});
 async function showTable(index){
   const table=$('table').value, seq=++tableRequest;
   const {rows,total}=await call('table?table='+table+'&page='+index);
   if(seq!==tableRequest)return;
+  if(index>0 && !rows.length)return showTable(Math.max(0,Math.ceil(total/25)-1));
   page=index;
   const header=node('tr'),head=node('thead'),tbody=node('tbody');
   const cats=table==='ballots'?state.categories:[];
@@ -193,7 +249,15 @@ async function showTable(index){
     const tr=node('tr');
     for(const col of Object.keys(columns[table])){
       const td=node('td');
-      if(col==='submitted_at')td.append(node('time',new Date(data[col].replace(' ','T')+'Z').toLocaleString('ru')));
+      if(col==='remove'){
+        const remove=node('button','Удалить','removeBallot');
+        remove.type='button';
+        remove.setAttribute('aria-label','Удалить бюллетень № '+data.id);
+        remove.setAttribute('aria-haspopup','dialog');
+        remove.onclick=()=>askRemove(data);
+        td.append(remove);
+      }
+      else if(col==='submitted_at')td.append(node('time',localTime(data[col])));
       else td.textContent=data[col]||'—';
       tr.append(td);
     }

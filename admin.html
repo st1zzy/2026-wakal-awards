@@ -137,6 +137,31 @@ tr:hover td{background:#350810}
 #accountDialog input,#accountDialog label{display:block;width:100%}
 #accountDialog input{margin-top:6px;font-size:16px}
 #accountDialog label,#accountDialog .line{margin-top:16px}
+.removeBallot{min-height:44px;min-width:max-content;white-space:nowrap;padding:8px 12px;color:#ffbab4;background:transparent;border-color:#974554;font-size:14px}
+.removeBallot:not(:disabled):hover{background:#641727;border-color:#ffbab4}
+#data:has(.removeBallot) td{vertical-align:middle}
+#data:has(.removeBallot) td:nth-child(2){min-width:126px}
+#data:has(.removeBallot) td:nth-child(3){width:1%}
+@media(max-width:560px){
+  #data th,#data td{padding:10px 8px}
+  #data td:first-child{min-width:42px}
+  #data:has(.removeBallot) td:nth-child(2){min-width:108px;max-width:132px}
+}
+body:has(#removeDialog[open]){overflow:hidden}
+#removeDialog{width:min(460px,94vw);max-height:92dvh;overscroll-behavior:contain;padding:clamp(18px,5vw,28px);color:var(--paper);background:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 80px #10030799}
+#removeDialog::backdrop{background:#120206d9}
+#removeTitle{font-size:clamp(23px,5vw,29px)}
+#removeVoter{display:block;font-size:18px;color:var(--gold);margin-top:16px;overflow-wrap:anywhere}
+#removeTime{font-size:14px;color:var(--mute)}
+#removeChoices{margin:18px 0;border-block:1px solid var(--line);padding:9px 0}
+#removeChoices div{display:flex;gap:12px;justify-content:space-between;padding:5px 0;font-size:14px}
+#removeChoices dt{color:var(--mute)}
+#removeChoices dd{margin:0;text-align:right;max-width:50%;overflow-wrap:anywhere;font-weight:600}
+#removeDialog .line{margin-top:22px;gap:10px}
+#removeDialog button{flex:auto;min-height:46px}
+#confirmRemove{background:#ac2c3d;border-color:#da5965;color:white}
+#confirmRemove:not(:disabled):hover{background:#bc3447}
+#removeError:not(:empty){margin-top:14px;color:#ffb9b3}
 #passwordError{margin:12px 0;color:#ffcc98}
 #sectionTitle{margin:0 0 15px;font-weight:600;font-size:18px;color:var(--gold)}
 #cards .face button[aria-pressed=true] span{box-shadow:0 2px 8px #2404098c}
@@ -253,5 +278,17 @@ tr:hover td{background:#350810}
   <div class="line"><p id="range"></p><div class="line"><button id="prev">Назад</button><button id="next">Далее</button></div></div>
 </section>
 </main>
+<dialog id="removeDialog" aria-labelledby="removeTitle" aria-describedby="removeVoter removeTime removeWarning">
+  <h2 id="removeTitle"></h2>
+  <strong id="removeVoter"></strong>
+  <time id="removeTime"></time>
+  <dl id="removeChoices"></dl>
+  <p id="removeWarning"></p>
+  <p id="removeError" role="alert"></p>
+  <div class="line">
+    <button type="button" id="cancelRemove" autofocus>Отмена</button>
+    <button type="button" id="confirmRemove">Удалить</button>
+  </div>
+</dialog>
 <div id="status" role="status"></div>
 </body></html>

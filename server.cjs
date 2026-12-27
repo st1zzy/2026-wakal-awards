@@ -173,8 +173,37 @@ function saveRoster({version,people}){
   }catch(e){db.exec('ROLLBACK'); throw e;}
 }
 
+const ballotQuery=`SELECT b.rowid AS id,b.voter,b.voter_name,b.submitted_at,
+  json_group_object(v.cat,n.name ORDER BY v.cat) AS choices
+  FROM ballots b JOIN votes v ON b.voter=v.voter JOIN nominees n ON n.id=v.nominee`;
+// SQLite may reuse the largest rowid after deletion. Invalidate earlier
+// confirmations even if the same browser resubmits within the same second.
+let ballotEpoch=randomBytes(16).toString('hex');
+function ballotRow({voter,...row}){
+  const version=hash(JSON.stringify([ballotEpoch,voter,row])).toString('hex');
+  return {...row,choices:JSON.parse(row.choices),version};
+}
+function deleteBallot({id,version}){
+  check(Number.isSafeInteger(id) && id>0 && typeof version==='string' && /^[0-9a-f]{64}$/.test(version));
+  db.exec('BEGIN IMMEDIATE');
+  try{
+    const row=sql(ballotQuery+' WHERE b.rowid=? GROUP BY b.rowid').get(id);
+    check(row,'Бюллетень уже удалён. Обновите таблицу.',404);
+    const current=ballotRow(row);
+    check(current.version===version,'Таблица изменилась. Обновите её и заново выберите бюллетень.',409);
+    const removed=sql('DELETE FROM votes WHERE voter=?').run(row.voter).changes;
+    const deleted=sql('DELETE FROM ballots WHERE rowid=? AND voter=?').run(id,row.voter).changes;
+    check(deleted===1 && removed===Object.keys(current.choices).length,
+      'Не удалось удалить бюллетень. Изменения отменены.',409);
+    const nextEpoch=randomBytes(16).toString('hex');
+    db.exec('COMMIT');
+    ballotEpoch=nextEpoch;
+    return {id,removed};
+  }catch(e){db.exec('ROLLBACK');throw e;}
+}
+
 const views=new Map([
-  ['ballots',"SELECT b.rowid AS id,b.voter_name,b.submitted_at, json_group_object(v.cat,n.name) AS choices FROM ballots b JOIN votes v ON b.voter=v.voter JOIN nominees n ON n.id=v.nominee GROUP BY b.rowid ORDER BY b.rowid DESC"],
+  ['ballots',ballotQuery+' GROUP BY b.rowid ORDER BY b.rowid DESC'],
   ['votes','SELECT b.rowid AS ballot,b.voter_name,b.submitted_at,v.cat,v.nominee,n.name FROM votes v JOIN ballots b ON b.voter=v.voter JOIN nominees n ON n.id=v.nominee ORDER BY b.rowid DESC,v.cat'],
   ['nominees',"SELECT id,cat,name,CASE WHEN photo LIKE 'data:%' THEN 'Загрузка' ELSE photo END AS photo FROM nominees ORDER BY id"],
   ['portraits','SELECT photo,name FROM portraits ORDER BY photo']
@@ -185,8 +214,7 @@ function viewRows(req){
   check(views.has(table) && Number.isSafeInteger(page) && page>=0 && page<1e7);
   const total=sql('SELECT count(*) AS n FROM '+table).get().n;
   const rows=sql(views.get(table)+' LIMIT 25 OFFSET ?').all(page*25);
-  if(table==='ballots')for(const row of rows)row.choices=JSON.parse(row.choices);
-  return {table,total,page,rows};
+  return {table,total,page,rows:table==='ballots'?rows.map(ballotRow):rows};
 }
 
 let savingCopy=false;
@@ -214,6 +242,9 @@ async function adminRequest(req,res,path,get){
   if(!await access.authorize(req,res,path))return;
   if(get && path==='/api/admin/list')return send(res,adminState());
   if(get && path==='/api/admin/table')return send(res,viewRows(req));
+  if(req.method==='POST' && path==='/api/admin/ballots/delete'){
+    return send(res,deleteBallot(await body(req,1024)));
+  }
   if(req.method==='POST' && path==='/api/admin/backup')return downloadCopy(res);
   if(get && path.startsWith('/api/admin/preview/')){
     const file=path.slice('/api/admin/preview/'.length);

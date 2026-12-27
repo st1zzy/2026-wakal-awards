@@ -179,6 +179,59 @@ test('Управление, выдача фото, атомарность и с�
   assert.equal((await authPost('login',credentials)).status,429);
   assert.equal((await post('/api/admin/delete',{id:1},admin)).status,409);
   assert.equal((await post('/api/admin/delete',{id:4},admin)).status,200);
+
+  // A ballot is a single unit in the admin UI, even when it has several votes.
+  const other=sid(await read('/api/ballot'));
+  assert.equal((await post('/api/votes',{nominees:[3],voterName:'Другой'},other)).status,200);
+  const [keep,target]=(await table('ballots')).rows;
+  const endpoint='/api/admin/ballots/delete';
+  const remove=(data,h=renewed)=>authPost('ballots/delete',data,h);
+  const choice={id:target.id,version:target.version};
+  assert.ok(!('voter' in target));
+  assert.equal((await fetch(url+endpoint,{method:'POST',headers:admin})).status,404);
+  assert.equal((await read(endpoint,admin)).status,404);
+  assert.equal((await remove(choice,{})).status,401);
+  assert.equal((await post(endpoint,choice,renewed)).status,403);
+  assert.equal((await remove(choice,{...renewed,Origin:'https://other.example'})).status,403);
+  assert.equal((await remove({id:1})).status,400);
+  assert.equal((await remove({...choice,id:'1'})).status,400);
+  assert.equal((await remove({...choice,id:keep.id})).status,409);
+  assert.equal((await remove({...choice,id:999})).status,404);
+  assert.equal((await table('votes')).total,3);
+  // Simulate failure of the second delete after the votes have been removed.
+  const fixture=new (require('node:sqlite').DatabaseSync)(path.join(dir,'test.db'));
+  try{
+    fixture.exec('CREATE TRIGGER keep_ballot BEFORE DELETE ON ballots BEGIN SELECT RAISE(IGNORE); END');
+    assert.equal((await remove(choice)).status,409);
+    assert.equal((await table('votes')).total,3);
+    assert.equal((await table('ballots')).total,2);
+  }finally{
+    fixture.exec('DROP TRIGGER IF EXISTS keep_ballot');
+    fixture.close();
+  }
+  const deleted=await remove(choice);
+  assert.equal(deleted.status,200);
+  assert.deepEqual(await deleted.json(),{id:target.id,removed:2});
+  assert.equal((await remove(choice)).status,404);
+  assert.equal((await table('votes')).total,1);
+  assert.deepEqual((await table('ballots')).rows.map(b=>b.id),[keep.id]);
+  const scores=await overview();
+  assert.equal(scores.total,1);
+  assert.deepEqual(scores.nominees.filter(n=>n.votes).map(n=>n.id),[3]);
+  assert.equal((await (await read('/api/ballot',other)).json()).sent,true);
+  const reset=await (await read('/api/ballot',browser)).json();
+  assert.equal(reset.sent,false);
+  assert.deepEqual(reset.votes,[]);
+  assert.equal((await vote([1])).status,200);
+  const newest=(await table('ballots')).rows[0];
+  const stale={id:newest.id,version:newest.version};
+  assert.equal((await remove(stale)).status,200);
+  assert.equal((await vote([1])).status,200);
+  assert.equal((await table('ballots')).rows[0].id,stale.id);
+  assert.equal((await remove(stale)).status,409);
+  await stop();await start();
+  assert.equal((await overview()).total,2);
+  assert.equal((await table('votes')).total,2);
 });
 
 test('Старые бюллетени остаются без имени, новые требуют имя',async t=>{
@@ -214,4 +267,10 @@ test('Старые бюллетени остаются без имени, нов
   const rows=await view();
   assert.deepEqual(rows.map(row=>row.voter_name),['Алексей','Алексей',null]);
   assert.deepEqual(rows.map(row=>Object.values(row.choices)),[['A'],['A'],['A']]);
+  const legacy=rows[2];
+  const result=await fetch(adminUrl+'/api/admin/ballots/delete',{method:'POST',
+    headers:{...headers,'Content-Type':'application/json'},
+    body:JSON.stringify({id:legacy.id,version:legacy.version})});
+  assert.equal(result.status,200);
+  assert.deepEqual((await view()).map(row=>row.id),[rows[0].id,rows[1].id]);
 });
